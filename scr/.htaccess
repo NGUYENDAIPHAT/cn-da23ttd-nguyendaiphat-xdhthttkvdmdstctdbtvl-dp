@@ -1,0 +1,13 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:config|database|tools|node_modules)(?:/|$) - [F,NC,L]
+RewriteRule ^api/postman-collection\.json$ - [L]
+RewriteRule ^api/(?:home|products|product|product-detail|cart|checkout|login|register|forgot-password|reset-password|account|wishlist|news|news-detail|contact|track-order|order-detail|order-success|invoice)/?$ api/page.php [NC,L]
+RewriteRule \.(?:sql|bak|log|ini|env|csv|json|zip)$ - [F,NC,L]
+
+# Enable these rules only after HTTPS is active for the domain.
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>

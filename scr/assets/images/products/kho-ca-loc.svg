@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+<rect width="1000" height="1000" fill="#f8f5ea"/>
+<rect x="120" y="180" width="760" height="510" rx="48" fill="#fff" stroke="#9eb18f" stroke-width="12"/>
+<circle cx="500" cy="420" r="150" fill="#e8eddd"/>
+<path d="M500 295v250M375 420h250" stroke="#8ca47e" stroke-width="22" stroke-linecap="round"/>
+<text x="500" y="770" text-anchor="middle" font-family="Arial" font-size="42" font-weight="700" fill="#174b26">Khô cá lóc</text>
+<text x="500" y="835" text-anchor="middle" font-family="Arial" font-size="28" fill="#717866">Hình ảnh cần bổ sung</text>
+</svg>

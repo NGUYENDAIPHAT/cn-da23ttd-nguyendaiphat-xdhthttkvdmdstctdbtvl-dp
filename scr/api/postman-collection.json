@@ -1,0 +1,564 @@
+{
+  "info": {
+    "_postman_id": "35a91ab3-2082-4e16-a3ed-114cf9f283a7",
+    "name": "Đặc Sản Vĩnh Long - Custom API",
+    "description": "Bộ request kiểm thử API do website Đặc Sản Vĩnh Long xây dựng. Đổi base_url nếu chạy trên domain khác. Request CSRF cần chạy trước đăng nhập; Postman tự lưu cookie phiên trả về.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/dacsanvinhlong",
+      "type": "string"
+    },
+    {
+      "key": "csrf_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "order_code",
+      "value": "THAY_MA_DON_HANG",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Public - Danh mục và sản phẩm",
+      "item": [
+        {
+          "name": "Lấy danh mục",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Danh sách và lọc sản phẩm",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products.php?page=1&per_page=12&sort=newest",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products.php"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "12"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tìm kiếm và lọc khuyến mãi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products.php?q=buoi&on_sale=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products.php"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "buoi"
+                },
+                {
+                  "key": "on_sale",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết sản phẩm",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/product.php?id={{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "product.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{product_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gợi ý tìm kiếm website",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/search-suggestions.php?q=dua",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "search-suggestions.php"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "dua"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Danh sách tin tức",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/news.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "news.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết tin tức",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/news.php?slug=cach-chon-buoi-nam-roi-ngon",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "news.php"
+              ],
+              "query": [
+                {
+                  "key": "slug",
+                  "value": "cach-chon-buoi-nam-roi-ngon"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tài khoản - Đăng nhập trước",
+      "description": "Chạy Lấy CSRF trước Đăng nhập API. Sau đó Postman lưu cookie session tự động để gọi các API yêu cầu đăng nhập.",
+      "item": [
+        {
+          "name": "Lấy CSRF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.csrf_token) pm.collectionVariables.set('csrf_token', body.csrf_token);",
+                  "pm.test('Lấy CSRF thành công', function () { pm.response.to.have.status(200); pm.expect(body.success).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/csrf.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "csrf.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng ký tài khoản",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Nguyen Van A\",\n  \"email\": \"EMAIL_MOI@example.com\",\n  \"phone\": \"0900000000\",\n  \"date_of_birth\": \"\",\n  \"password\": \"MAT_KHAU_MOI\",\n  \"confirm_password\": \"MAT_KHAU_MOI\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/register.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "register.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập API",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"login\",\n  \"email\": \"EMAIL_TAI_KHOAN_DA_DANG_KY\",\n  \"password\": \"MAT_KHAU_TAI_KHOAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Thông tin tài khoản hiện tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Xem hồ sơ cá nhân",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/profile.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "profile.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cập nhật ngày sinh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"update_birthday\",\n  \"date_of_birth\": \"2000-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profile.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "profile.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Kiểm tra mã giảm giá",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MA_VOUCHER\",\n  \"subtotal\": 250000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/coupon.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "coupon.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Giỏ hàng hiện tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/cart.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cart.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Thêm sản phẩm vào giỏ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"add\",\n  \"product_id\": {{product_id}},\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cart.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cart.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lịch sử đơn hàng",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orders.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders.php"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết đơn hàng của tôi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/order.php?code={{order_code}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "order.php"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "{{order_code}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Theo dõi đơn hàng",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tracking.php?code={{order_code}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "tracking.php"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "{{order_code}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng xuất API",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"logout\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth.php"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

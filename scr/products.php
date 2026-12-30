@@ -1,0 +1,21 @@
+<?php
+$base_url='.';$page_title='Tất cả sản phẩm';
+require __DIR__.'/includes/header.php';
+$page=max(1,(int)($_GET['page']??1));$per=12;$offset=($page-1)*$per;
+$where=['p.status=\'active\'',seller_public_product_condition('p')];$params=[];
+if(!empty($_GET['q'])){$where[]='(p.name LIKE ? OR p.description LIKE ?)';$term='%'.$_GET['q'].'%';$params[]=$term;$params[]=$term;}
+if(!empty($_GET['category'])){$categoryId=(int)$_GET['category'];$categoryExists=db()->prepare('SELECT COUNT(*) FROM categories WHERE id=? AND is_active=1');$categoryExists->execute([$categoryId]);if((int)$categoryExists->fetchColumn()>0){$where[]='p.category_id=?';$params[]=$categoryId;}else{$where[]='1=0';}}
+elseif(!empty($_GET['categories'])&&is_string($_GET['categories'])){$categoryIds=array_values(array_unique(array_filter(array_map('intval',explode(',',$_GET['categories'])),static fn(int $id):bool=>$id>0)));$categoryIds=array_slice($categoryIds,0,20);if($categoryIds){$placeholders=implode(',',array_fill(0,count($categoryIds),'?'));$categoryCheck=db()->prepare('SELECT COUNT(*) FROM categories WHERE is_active=1 AND id IN ('.$placeholders.')');$categoryCheck->execute($categoryIds);if((int)$categoryCheck->fetchColumn()===count($categoryIds)){$where[]='p.category_id IN ('.$placeholders.')';array_push($params,...$categoryIds);}else{$where[]='1=0';}}else{$where[]='1=0';}}
+if(!empty($_GET['sale'])){$where[]='p.sale_price IS NOT NULL';}
+$order='p.created_at DESC';
+if(($_GET['sort']??'')==='price_asc')$order='COALESCE(p.sale_price,p.price) ASC';
+if(($_GET['sort']??'')==='price_desc')$order='COALESCE(p.sale_price,p.price) DESC';
+if(($_GET['sort']??'')==='best')$order='p.sold_count DESC';
+$whereSql=implode(' AND ',$where);
+$count=db()->prepare("SELECT COUNT(*) FROM products p WHERE $whereSql");$count->execute($params);$total=(int)$count->fetchColumn();$pages=max(1,(int)ceil($total/$per));
+$sql="SELECT p.*,c.name category_name,(SELECT image_url FROM product_images pi WHERE pi.product_id=p.id AND pi.is_primary=1 LIMIT 1) image_url FROM products p JOIN categories c ON c.id=p.category_id WHERE $whereSql ORDER BY $order LIMIT $per OFFSET $offset";
+$stmt=db()->prepare($sql);$stmt->execute($params);$products=$stmt->fetchAll();
+$categories=db()->query('SELECT * FROM categories WHERE is_active=1 ORDER BY sort_order')->fetchAll();
+?>
+<main class="section"><div class="container"><div class="section-title"><h2>Tất cả sản phẩm</h2></div><div class="row g-4"><aside class="col-lg-3"><form class="filter-box" method="get"><h5>Bộ lọc</h5><label class="form-label mt-2">Danh mục</label><select class="form-select" name="category"><option value="">Tất cả</option><?php foreach($categories as$c):?><option value="<?= (int)$c['id'] ?>" <?= ($_GET['category']??'')==$c['id']?'selected':'' ?>><?= e($c['name']) ?></option><?php endforeach;?></select><label class="form-label mt-3">Sắp xếp</label><select class="form-select" name="sort"><option value="">Mới nhất</option><option value="price_asc" <?= ($_GET['sort']??'')==='price_asc'?'selected':'' ?>>Giá tăng dần</option><option value="price_desc" <?= ($_GET['sort']??'')==='price_desc'?'selected':'' ?>>Giá giảm dần</option><option value="best" <?= ($_GET['sort']??'')==='best'?'selected':'' ?>>Bán chạy</option></select><div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="sale" value="1" id="sale" <?= !empty($_GET['sale'])?'checked':'' ?>><label class="form-check-label" for="sale">Đang khuyến mãi</label></div><?php if(!empty($_GET['q'])):?><input type="hidden" name="q" value="<?= e($_GET['q']) ?>"><?php endif;?><button class="btn btn-green w-100 mt-3">Áp dụng</button></form></aside><div class="col-lg-9"><div class="row g-3"><?php foreach($products as$p):?><div class="col-6 col-md-4"><?php include __DIR__.'/includes/product-card.php';?></div><?php endforeach;if(!$products):?><div class="col-12"><p class="alert alert-light">Không tìm thấy sản phẩm phù hợp.</p></div><?php endif;?></div><nav class="mt-4"><ul class="pagination justify-content-center"><?php for($i=1;$i<=min($pages,10);$i++):?><li class="page-item <?= $i==$page?'active':'' ?>"><a class="page-link" href="?<?= http_build_query(array_merge($_GET,['page'=>$i])) ?>"><?= $i ?></a></li><?php endfor;?></ul></nav></div></div></div></main>
+<?php require __DIR__.'/includes/footer.php'; ?>

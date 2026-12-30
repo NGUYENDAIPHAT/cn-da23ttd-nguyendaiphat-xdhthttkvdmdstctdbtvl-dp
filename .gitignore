@@ -1,0 +1,17 @@
+# Cấu hình thật (chỉ đưa lên các file *.example.php)
+/scr/config/database.local.php
+/scr/config/database.hosting.php
+/scr/config/vietqr.php
+.env
+
+# Database xuất từ website, có thông tin khách hàng
+infinityfree_database_import.sql
+
+# Tệp do người dùng tải lên website
+/scr/public/uploads/*
+!/scr/public/uploads/.htaccess
+
+node_modules/
+*.zip
+*.log
+~$*
